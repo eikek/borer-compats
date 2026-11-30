@@ -23,6 +23,7 @@
           jq
           scala-cli
           cbor-diag
+          metals
         ]);
     in {
       formatter = pkgs.alejandra;

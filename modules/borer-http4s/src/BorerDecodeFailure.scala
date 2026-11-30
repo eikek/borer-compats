@@ -13,7 +13,7 @@ final case class BorerDecodeFailure(respString: String, error: Borer.Error[?])
   def makeHttpResponse[F[_]](httpVersion: HttpVersion)(using
       EntityEncoder[F, BorerDecodeFailure]
   ): Response[F] =
-    Response(status = Status.BadRequest).withEntity(this)
+    Response(status = Status.BadRequest, httpVersion = httpVersion).withEntity(this)
 
   def toHttpResponse[F[_]](httpVersion: HttpVersion): Response[F] =
     import BorerEntityJsonEncoder.given
