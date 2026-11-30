@@ -1,0 +1,47 @@
+package build.project
+
+import mill._, scalalib._
+
+object Deps {
+  val scalaVersion = "3.3.5"
+
+  object V {
+    val borer = "1.15.0"
+    val fs2 = "3.11.0"
+    val http4s = "0.23.30"
+    val munit = "1.1.0"
+    val munitCatsEffect = "2.0.0"
+    val munitScalaCheck = "1.1.0"
+    val mdoc = "2.6.4"
+  }
+
+  val fs2 = Seq(
+    mvn"co.fs2::fs2-core:${V.fs2}"
+  )
+
+  val fs2Io = Seq(
+    mvn"co.fs2::fs2-io:${V.fs2}"
+  )
+
+  val borer = Seq(
+    mvn"io.bullet::borer-core:${V.borer}"
+  )
+
+  val borerDerive = Seq(
+    mvn"io.bullet::borer-derivation:${V.borer}"
+  )
+
+  val borerScodec = Seq(
+    mvn"io.bullet::borer-compat-scodec:${V.borer}"
+  )
+
+  val http4s = Seq(
+    mvn"org.http4s::http4s-core:${V.http4s}"
+  )
+
+  val munit = Seq(
+    mvn"org.scalameta::munit:${V.munit}",
+    mvn"org.scalameta::munit-scalacheck:${V.munitScalaCheck}",
+    mvn"org.typelevel::munit-cats-effect:${V.munitCatsEffect}"
+  )
+}

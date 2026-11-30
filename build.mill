@@ -1,0 +1,54 @@
+//| mill-version: 1.3.1
+//| mill-jvm-version: system
+//| mvnDeps:
+//| - com.goyeau::mill-scalafix::0.6.0
+//| - org.eclipse.jgit:org.eclipse.jgit:7.1.0.202411261347-r
+package build
+
+import build.project.{BorerCompatsModule, BorerCompatsPublishModule, CiModule, Deps, MdocModule, Version}
+import mill.*, scalalib.*
+
+object `package` extends Module with CiModule { outer =>
+  def appVersion = Task.Input(Version.get)
+
+  def writeVersion() = Task.Command {
+    val file = Task.dest / "version.txt"
+    os.write(file, appVersion())
+    Task.log.info(s"Version written to: $file")
+  }
+
+  def showDepUpdates(ev: api.Evaluator) = Task.Command(exclusive = true) {
+    ev.evaluate(Seq("mill.scalalib.Dependency/showUpdates"))
+    ()
+  }
+
+  /** Runs mdoc on docs/readme.md and copies the result to README.md */
+  def updateReadme() = Task.Command {
+    val readme = docs.mdoc()()
+    val src = readme.path / "readme.md"
+    val trg = moduleDir / "README.md"
+    Task.log.info(s"Copy $src -> $trg")
+    os.copy(src, trg, replaceExisting = true)
+  }
+
+  object fs2 extends BorerCompatsModule with BorerCompatsPublishModule {
+    def publishVersion = outer.appVersion
+    def moduleDescription = "Decoding consecutive entities from a fs2 stream"
+
+    def mvnDeps = super.mvnDeps() ++ Deps.borer ++ Deps.fs2
+    def extraTestMvnDeps = Deps.fs2Io ++ Deps.borerDerive ++ Deps.borerScodec
+  }
+
+  object http4s extends BorerCompatsModule with BorerCompatsPublishModule {
+    def publishVersion = outer.appVersion
+    def moduleDescription = "Provides entity codecs utilising borer"
+
+    def mvnDeps = super.mvnDeps() ++ Deps.http4s ++ Deps.borer
+    def extraTestMvnDeps = Deps.borerDerive
+  }
+
+  object docs extends MdocModule {
+    def mdocSources = Task.Sources(moduleDir / "readme.md")
+    def moduleDeps = Seq(fs2, http4s)
+  }
+}

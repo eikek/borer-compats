@@ -1,0 +1,6 @@
+target/
+.direnv/
+.bsp/
+.bloop/
+.metals/
+out/
